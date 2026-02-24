@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Propiedad</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth;}
+
+body{
+font-family:Georgia;
+background:#f6f3ef;
+color:#222;
+padding:40px;
+}
+
+/* VOLVER */
+.volver{
+margin-bottom:40px;
+display:inline-block;
+cursor:pointer;
+color:#b89b72;
+font-size:14px;
+}
+
+/* GRID DETALLE */
+.detalle{
+display:grid;
+grid-template-columns:2fr 1fr;
+gap:50px;
+}
+
+/* GALERÍA */
+.galeria img{
+width:100%;
+border-radius:16px;
+margin-bottom:20px;
+object-fit:cover;
+}
+
+/* INFO */
+.info{
+background:white;
+padding:40px;
+border-radius:20px;
+box-shadow:0 15px 40px rgba(0,0,0,.05);
+height:fit-content;
+}
+
+.info h1{
+margin-bottom:20px;
+}
+
+.precio{
+color:#b89b72;
+font-size:22px;
+font-weight:bold;
+margin:20px 0;
+}
+
+.info p{
+margin-bottom:10px;
+color:#555;
+}
+</style>
+</head>
+
+<body>
+
+<div class="volver" onclick="volver()">← Volver a proyectos</div>
+
+<div class="detalle">
+<div class="galeria" id="galeria"></div>
+
+<div class="info">
+<h1 id="titulo"></h1>
+<div class="precio" id="precio"></div>
+<p id="ubicacion"></p>
+<p id="area"></p>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const supabaseClient = supabase.createClient(
+"https://llxdrigbebnnphexuzng.supabase.co",
+"sb_publishable_y5oNO3ZdvmkfZ8SoYqt71w_QTh8Zlhu"
+);
+
+const params=new URLSearchParams(window.location.search);
+const id=params.get("id");
+
+async function cargar(){
+
+if(!id){
+document.body.innerHTML="Propiedad no encontrada";
+return;
+}
+
+const { data, error } = await supabaseClient
+.from("propiedades")
+.select("*")
+.eq("id",id)
+.single();
+
+if(error || !data){
+console.error(error);
+document.body.innerHTML="Error cargando propiedad";
+return;
+}
+
+document.getElementById("titulo").textContent=data.titulo || "";
+document.getElementById("precio").textContent=data.precio || "";
+document.getElementById("ubicacion").textContent=data.ubicacion || "";
+document.getElementById("area").textContent=data.area || "";
+
+/* AQUÍ ESTABA EL ERROR */
+document.getElementById("galeria").innerHTML = `
+<img src="${data.imagen || ''}">
+`;
+
+}
+
+function volver(){
+window.location.href="index.html#proyectos";
+}
+
+cargar();
+
+</script>
+
+</body>
+</html>
